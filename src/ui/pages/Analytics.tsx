@@ -90,10 +90,10 @@ export function AnalyticsPage() {
                 {summaries.map((k) => (
                   <tr key={k.def.key} className={cx("row-click", key === k.def.key && "row-on")} onClick={() => setKey(k.def.key)}>
                     <td>{k.def.label}</td>
-                    <td className="num muted">{k.def.key === "monthlySavings" ? "—" : formatKpi(k.def, k.baseline)}</td>
+                    <td className="num muted">{k.def.key === "monthlySavings" ? "–" : formatKpi(k.def, k.baseline)}</td>
                     <td className="num">{formatKpi(k.def, k.latest)}</td>
                     <td className="num strong">{formatKpi(k.def, k.target)}</td>
-                    <td className="num">{k.progressToTarget === null ? "—" : <span className="prog-cell"><span className="mini-track"><span style={{ width: `${Math.max(0, Math.min(1, k.progressToTarget)) * 100}%` }} /></span>{fmt.pct(Math.max(0, k.progressToTarget))}</span>}</td>
+                    <td className="num">{k.progressToTarget === null ? "–" : <span className="prog-cell"><span className="mini-track"><span style={{ width: `${Math.max(0, Math.min(1, k.progressToTarget)) * 100}%` }} /></span>{fmt.pct(Math.max(0, k.progressToTarget))}</span>}</td>
                   </tr>
                 ))}
               </tbody>

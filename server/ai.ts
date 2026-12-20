@@ -72,7 +72,7 @@ async function callClaude(cfg: AiConfig, body: Record<string, unknown>, label: s
   if (!response.ok) {
     const detail = await response.text().catch(() => "");
     console.error(`[ai] ${label} upstream ${response.status}: ${detail.slice(0, 300)}`);
-    const hint = response.status === 401 ? " — check ANTHROPIC_API_KEY" : response.status === 404 ? " — check FLOWSTATE_AI_MODEL" : "";
+    const hint = response.status === 401 ? ", check ANTHROPIC_API_KEY" : response.status === 404 ? ", check FLOWSTATE_AI_MODEL" : "";
     throw new HttpError(502, `AI service returned ${response.status}${hint}`);
   }
   const data = (await response.json()) as { content?: { type: string; text?: string }[]; model?: string };

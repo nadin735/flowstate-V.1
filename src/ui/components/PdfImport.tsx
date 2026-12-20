@@ -279,7 +279,7 @@ export function PdfImport({ open, onClose, start = null, onApplied }: { open: bo
                       <td><input type="checkbox" aria-label={`Use ${r.label}`} disabled={!found} checked={!!include[r.key]} onChange={(e) => setInclude({ ...include, [r.key]: e.target.checked })} /></td>
                       <td>{r.label}</td>
                       <td>{found ? <input className="input input-sm pdf-input" aria-label={`${r.label} from PDF`} inputMode={r.numeric ? "decimal" : undefined} value={r.pct ? String(+(Number(r.value) * 100).toFixed(2)) : String(r.value)} onChange={(e) => setVal(r.key, r.numeric ? (Number(e.target.value.replace(",", ".")) || 0) / (r.pct ? 100 : 1) : e.target.value)} /> : <span className="muted small">not found</span>}</td>
-                      <td className="small muted">{current || "—"}</td>
+                      <td className="small muted">{current || "–"}</td>
                     </tr>
                   );
                 })}
@@ -299,7 +299,7 @@ export function PdfImport({ open, onClose, start = null, onApplied }: { open: bo
                       <td>{st.name}</td>
                       {STEP_COLS.map((c) => (
                         <td key={c.key} className="num">
-                          {v ? <input className="input input-sm pdf-num" aria-label={`${st.name} ${c.label}`} inputMode="decimal" value={String(+((Number(v[c.key] ?? 0)) * c.scale).toFixed(c.digits))} onChange={(e) => { const n = Number(e.target.value.replace(",", ".")); if (Number.isFinite(n)) setStep(st.id, c.key, n / c.scale); }} /> : <span className="muted small">—</span>}
+                          {v ? <input className="input input-sm pdf-num" aria-label={`${st.name} ${c.label}`} inputMode="decimal" value={String(+((Number(v[c.key] ?? 0)) * c.scale).toFixed(c.digits))} onChange={(e) => { const n = Number(e.target.value.replace(",", ".")); if (Number.isFinite(n)) setStep(st.id, c.key, n / c.scale); }} /> : <span className="muted small">–</span>}
                         </td>
                       ))}
                       <td className="small">{v?.owner ?? ""}</td>

@@ -73,7 +73,7 @@ export function makeHandler(route: Route) {
       const hits = hitsByIp.get(ip) || [];
       hitsByIp.set(ip, hits);
       if (hitsByIp.size > 5000) hitsByIp.clear();
-      if (rateLimited(hits)) throw new HttpError(429, "Too many AI requests — please wait a minute.");
+      if (rateLimited(hits)) throw new HttpError(429, "Too many AI requests. Please wait a minute.");
       const body = await readJson(req);
       return send(res, 200, route === "recommendations" ? await runRecommendations(cfg, body) : await runExtract(cfg, body));
     } catch (e) {

@@ -183,13 +183,13 @@ const AI = { apiKey: API_KEY, model: AI_MODEL, timeoutMs: AI_TIMEOUT_MS };
 
 async function recommend(s: Session, req: http.IncomingMessage, res: http.ServerResponse) {
   if (!API_KEY) throw new HttpError(503, "AI is not configured on this server. Set ANTHROPIC_API_KEY in .env.");
-  if (rateLimited(s.aiHits)) throw new HttpError(429, "Too many AI requests — please wait a minute.");
+  if (rateLimited(s.aiHits)) throw new HttpError(429, "Too many AI requests. Please wait a minute.");
   send(res, 200, await runRecommendations(AI, await readBody(req)));
 }
 
 async function extractPdf(s: Session, req: http.IncomingMessage, res: http.ServerResponse) {
   if (!API_KEY) throw new HttpError(503, "AI is not configured on this server.");
-  if (rateLimited(s.aiHits)) throw new HttpError(429, "Too many AI requests — please wait a minute.");
+  if (rateLimited(s.aiHits)) throw new HttpError(429, "Too many AI requests. Please wait a minute.");
   send(res, 200, await runExtract(AI, await readBody(req, 15_000_000)));
 }
 
