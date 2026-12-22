@@ -21,16 +21,16 @@ export type Route = "welcome" | "impressum" | "datenschutz" | "overview" | "proc
 
 const NAV: { id: Route; label: string; icon: React.ReactNode; group: string }[] = [
   { id: "guide", label: "Guide", icon: <LuCircleHelp />, group: "Start" },
-  { id: "overview", label: "Executive Overview", icon: <LuLayoutDashboard />, group: "Analyze" },
-  { id: "process", label: "Process Intelligence", icon: <LuWorkflow />, group: "Analyze" },
-  { id: "consultant", label: "Transformation Consultant", icon: <LuSparkles />, group: "Design" },
-  { id: "assistant", label: "Assistant", icon: <LuMessageCircleQuestion />, group: "Design" },
-  { id: "workspace", label: "Creative Workspace", icon: <LuLightbulb />, group: "Design" },
-  { id: "simulator", label: "Scenario Simulator", icon: <LuCalculator />, group: "Design" },
+  { id: "overview", label: "Executive Overview", icon: <LuLayoutDashboard />, group: "Understand" },
+  { id: "process", label: "Process Intelligence", icon: <LuWorkflow />, group: "Understand" },
+  { id: "consultant", label: "Transformation Consultant", icon: <LuSparkles />, group: "Decide" },
+  { id: "simulator", label: "Scenario Simulator", icon: <LuCalculator />, group: "Decide" },
   { id: "roadmap", label: "Transformation Roadmap", icon: <LuChartGantt />, group: "Deliver" },
   { id: "analytics", label: "KPI & Impact", icon: <LuChartLine />, group: "Deliver" },
-  { id: "report", label: "Report", icon: <LuFileText />, group: "Workspace" },
-  { id: "settings", label: "Settings", icon: <LuSettings />, group: "Workspace" },
+  { id: "report", label: "Report", icon: <LuFileText />, group: "Deliver" },
+  { id: "assistant", label: "Assistant", icon: <LuMessageCircleQuestion />, group: "Help" },
+  { id: "workspace", label: "Creative Workspace", icon: <LuLightbulb />, group: "Help" },
+  { id: "settings", label: "Settings", icon: <LuSettings />, group: "Help" },
 ];
 
 function readRoute(): Route {

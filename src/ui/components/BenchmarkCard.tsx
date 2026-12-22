@@ -42,7 +42,7 @@ export function BenchmarkCard({ values, print = false }: { values: BenchmarkValu
                       {b.points.map((p) => <span key={p.label} className="bench-chip"><span className="muted">{p.label}</span> {show(b, p.value)}<sup>{Object.keys(SOURCES).indexOf(p.source) + 1}</sup></span>)}
                     </div>
                   </td>
-                  {!print && <td className="nowrap">{b.unit === "usd" ? <span className="small muted">Different currency</span> : <Badge tone={TONE[pos]}>{LABEL[pos]}</Badge>}</td>}
+                  {!print && <td className="nowrap">{b.unit === "usd" ? <span className="small muted">USD vs EUR, not converted</span> : <Badge tone={TONE[pos]}>{LABEL[pos]}</Badge>}</td>}
                 </tr>
               );
             })}
