@@ -119,6 +119,21 @@ export function OverviewPage() {
               <Stat label="Automated share" value={<span className="stat-pair">{fmt.pct(base.automationRate)} <LuArrowRight aria-label="to" /> {fmt.pct(targetAutomation)}</span>} sub={`Today to ${scen.name}`} />
               <Stat tone="accent" label="Net savings per year" value={fmt.eur(r.annualNetSavings)} sub={`Range ${fmt.eurCompact(range[0].result.annualNetSavings)} to ${fmt.eurCompact(range[2].result.annualNetSavings)}`} />
             </div>
+            <table className="calc-table" aria-label="How the net savings are calculated">
+              <caption>How the net savings are calculated, per month</caption>
+              <tbody>
+                <tr><td>Process cost today</td><td className="num">{fmt.eur(r.currentMonthlyCost)}</td></tr>
+                <tr><td>Labour cost freed by the scenario</td><td className="num">{fmt.eur(r.labourSavingsGross)}</td></tr>
+                <tr><td>Share realised as savings ({fmt.pct(p.assumptions.capacityRealisation)})</td><td className="num">{fmt.eur(r.labourSavingsRealised)}</td></tr>
+                <tr><td>Plus early payment discounts</td><td className="num">{fmt.eur(r.discountBenefit)}</td></tr>
+                <tr><td>Minus operating cost of the solution</td><td className="num">&minus; {fmt.eur(r.labourSavingsRealised + r.discountBenefit - r.monthlyNetSavings)}</td></tr>
+                <tr className="calc-sum"><td>Net savings per month</td><td className="num">{fmt.eur(r.monthlyNetSavings)}</td></tr>
+                <tr><td>Net savings per year (month × 12)</td><td className="num">{fmt.eur(r.annualNetSavings)}</td></tr>
+                <tr><td>Initial investment</td><td className="num">{fmt.eur(scen.initialInvestment)}</td></tr>
+                <tr><td>Return in the first year</td><td className="num">{r.roiFirstYear === null ? "n/a" : fmt.pct(r.roiFirstYear)}</td></tr>
+                <tr><td>Payback after go-live</td><td className="num">{fmt.months(r.paybackMonths)}</td></tr>
+              </tbody>
+            </table>
             <div className="scenario-switch">
               {results.map((res) => {
                 const sc = p.scenarios.find((x) => x.id === res.scenarioId)!;
