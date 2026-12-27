@@ -31,7 +31,11 @@ if (single) {
   const inline = async (restricted) => {
     const out = await build({ ...common, write: false, define: { ...common.define, __RESTRICTED_HOST__: String(restricted) } });
     const js = out.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
-    return inlinedFonts.replace('<script type="module" src="/app.js"></script>', () => `<script type="module">${js}</script>`);
+    const assistant = (await readFile("public/assistant.js", "utf8")).replace(/<\/script/gi, "<\\/script");
+    return inlinedFonts
+      .replace('<script src="/assistant.js" defer></script>', "")
+      .replace('<script type="module" src="/app.js"></script>', () => `<script type="module">${js}</script>`)
+      .replace(/<\/body>(?![\s\S]*<\/body>)/, () => `<script>${assistant}</script></body>`);
   };
   // 1) Full single-file app: open locally in any browser (localStorage persistence, print works).
   const html = await inline(false);
@@ -73,6 +77,7 @@ if (single) {
   // Code splitting keeps PDF.js and the demo scan out of the initial download.
   await build({ ...common, outdir: "dist", entryNames: "app", chunkNames: "chunks/[name]-[hash]", splitting: true, sourcemap: true, define: { ...common.define, __RESTRICTED_HOST__: "false" } });
   await copyFile("public/index.html", "dist/index.html");
+  await copyFile("public/assistant.js", "dist/assistant.js");
   await cp("public/fonts", "dist/fonts", { recursive: true });
   await copyFile("public/og.png", "dist/og.png");
   await cp("public/video", "dist/video", { recursive: true }).catch(() => {});

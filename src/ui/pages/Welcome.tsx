@@ -7,6 +7,7 @@ import { processBaseline } from "../../domain/finance";
 import { requestManualIntake } from "../state/onboarding";
 import { PdfImport, type PdfStart } from "../components/PdfImport";
 import { useTopology } from "../components/vanta";
+import { ExampleResult } from "../components/ExampleResult";
 
 /** Builds `text` character by character; returns the visible slice and whether typing finished. */
 export function useTypewriter(text: string, speed = 38, startDelay = 600): { displayed: string; done: boolean } {
@@ -48,12 +49,22 @@ export function WelcomePage({ onEnter }: { onEnter: (route: string) => void }) {
   const [pdfStart, setPdfStart] = useState<PdfStart>(null);
   const [drag, setDrag] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [de, setDe] = useState(() => {
+    try { const s = localStorage.getItem("flowstate-start-lang"); if (s) return s === "de"; } catch { /* storage blocked */ }
+    return typeof navigator !== "undefined" && navigator.language.startsWith("de");
+  });
+  const x = (en: string, g: string) => (de ? g : en);
+  const toggleLang = () => {
+    setDe(!de);
+    try { localStorage.setItem("flowstate-start-lang", de ? "en" : "de"); } catch { /* storage blocked */ }
+  };
+  const loadExample = () => { dispatch({ type: "loadTestData" }); onEnter("overview"); toast({ tone: "success", title: "Test data loaded", body: "Fictional company with process, scenarios, roadmap, KPIs and recommendations. Replace it with your own data any time." }); };
   const beginPdf = async (f: File | null | undefined) => {
     if (!f) return;
     setPdfStart({ bytes: new Uint8Array(await f.arrayBuffer()), name: f.name });
     setPdfOpen(true);
   };
-  const { displayed, done } = useTypewriter("let's make your\ninvoices flow.");
+  const { displayed, done } = useTypewriter(x("let's make your\ninvoices flow.", "bring deine\nRechnungen in Fluss."));
   const haloRef = useRef<HTMLDivElement>(null);
   const dark = typeof document !== "undefined" && document.documentElement.getAttribute("data-mode") === "dark";
   const halo = useTopology(haloRef, dark);
@@ -85,7 +96,7 @@ export function WelcomePage({ onEnter }: { onEnter: (route: string) => void }) {
             </React.Fragment>
           ))}
         </nav>
-        <a href="#/overview" className="wl-cta" onClick={(e) => { e.preventDefault(); onEnter("overview"); }}>Open workspace</a>
+        <span className="wl-right"><button type="button" className="wl-lang" onClick={toggleLang} aria-label={x("Auf Deutsch umstellen", "Switch to English")}>{de ? "EN" : "DE"}</button><a href="#/overview" className="wl-cta" onClick={(e) => { e.preventDefault(); onEnter("overview"); }}>{x("Open workspace", "Arbeitsbereich öffnen")}</a></span>
         <button className={cx("wl-burger", menuOpen && "wl-burger-open")} aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
           <span /><span /><span />
         </button>
@@ -101,36 +112,37 @@ export function WelcomePage({ onEnter }: { onEnter: (route: string) => void }) {
       <div className="wl-content">
         <main className="wl-main" id="welcome-hero">
           <div className="wl-rise">
-            <h1 className="wl-h1" aria-label="let's make your invoices flow.">
+            <h1 className="wl-h1" aria-label={x("let's make your invoices flow.", "Bring deine Rechnungen in Fluss.")}>
               {displayed}
               {!done && <span className="wl-cursor" aria-hidden />}
             </h1>
           </div>
           <div className="wl-rise wl-rise-2">
             <p className="wl-lead">
-              Give FLOWSTATE your invoice process data,<br className="wl-br" /> and it maps the process, prices 3 transformation options and plans the fix.
+              {x("Give FLOWSTATE your invoice process data,", "Gib FLOWSTATE die Zahlen deines Rechnungsprozesses.")}<br className="wl-br" /> {x("and it maps the process, prices 3 transformation options and plans the fix.", "Es zeigt den Ablauf, rechnet 3 Umbauvarianten durch und plant die Umsetzung.")}
             </p>
           </div>
 
           <div className="wl-rise wl-rise-3">
-            <h2 className="wl-q">How do you want to start?</h2>
-            <p className="wl-sub">Upload your process sheet as PDF, or type in a few numbers.</p>
+            <h2 className="wl-q">{x("How do you want to start?", "Wie möchtest du starten?")}</h2>
+            <p className="wl-sub">{x("Upload your process sheet as PDF, or type in a few numbers.", "Prozessblatt als PDF hochladen oder ein paar Zahlen eintippen. Die App selbst ist auf Englisch.")}</p>
             <div
               className={cx("wl-pills wl-drop", drag && "wl-drop-on")}
               onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
               onDragLeave={(e) => { if (e.currentTarget === e.target) setDrag(false); }}
               onDrop={(e) => { e.preventDefault(); setDrag(false); beginPdf(e.dataTransfer.files?.[0]); }}
             >
-              <button className="wl-pill wl-pill-on wl-pill-lg" onClick={() => fileRef.current?.click()}><LuFileUp aria-hidden /> Upload PDF</button>
-              <button className="wl-pill wl-pill-lg" onClick={() => { requestManualIntake(); onEnter("overview"); }}><LuKeyboard aria-hidden /> Enter data manually</button>
+              <button className="wl-pill wl-pill-on wl-pill-lg" onClick={() => fileRef.current?.click()}><LuFileUp aria-hidden /> {x("Upload PDF", "PDF hochladen")}</button>
+              <button className="wl-pill wl-pill-lg" onClick={() => { requestManualIntake(); onEnter("overview"); }}><LuKeyboard aria-hidden /> {x("Enter data manually", "Daten eintippen")}</button>
               <input ref={fileRef} type="file" accept="application/pdf,.pdf" hidden aria-label="Upload PDF file" onChange={(e) => { beginPdf(e.target.files?.[0]); e.target.value = ""; }} />
             </div>
             <div className="wl-status">
-              <button className="wl-go" onClick={() => { dispatch({ type: "loadTestData" }); onEnter("overview"); toast({ tone: "success", title: "Test data loaded", body: "Fictional company with process, scenarios, roadmap, KPIs and recommendations. Replace it with your own data any time." }); }}>Try with test data <LuArrowRight aria-hidden /></button>
-              <button className="wl-go wl-go-muted" onClick={() => onEnter("guide")}>New here? One minute guide (EN, DE, عربي) <LuArrowRight aria-hidden /></button>
-              <button className="wl-go wl-go-muted" onClick={() => { setPdfStart("demo"); setPdfOpen(true); }}>Try the PDF import with a demo scan <LuArrowRight aria-hidden /></button>
+              <button className="wl-go" onClick={loadExample}>{x("Try with test data", "Mit Testdaten probieren")} <LuArrowRight aria-hidden /></button>
+              <button className="wl-go wl-go-muted" onClick={() => onEnter("guide")}>{x("New here? One minute guide (EN, DE, عربي)", "Neu hier? Anleitung in 1 Minute (EN, DE, عربي)")} <LuArrowRight aria-hidden /></button>
+              <button className="wl-go wl-go-muted" onClick={() => { setPdfStart("demo"); setPdfOpen(true); }}>{x("Try the PDF import with a demo scan", "PDF Import mit Demo Scan testen")} <LuArrowRight aria-hidden /></button>
             </div>
-            <p className="wl-fine">Your data stays in this browser session only and is deleted when the session ends. PDFs are read in your browser unless you choose AI reading. · <a href="#/impressum">Impressum</a> · <a href="#/datenschutz">Datenschutz</a></p>
+            <ExampleResult de={de} onOpen={loadExample} />
+            <p className="wl-fine">{x("Your data stays in this browser session only and is deleted when the session ends. PDFs are read in your browser unless you choose AI reading.", "Deine Daten bleiben nur in dieser Browser Sitzung und werden mit ihr gelöscht. PDFs werden im Browser gelesen, außer du wählst das Lesen per KI.")} · <a href="#/impressum">Impressum</a> · <a href="#/datenschutz">Datenschutz</a></p>
           </div>
         </main>
       </div>
